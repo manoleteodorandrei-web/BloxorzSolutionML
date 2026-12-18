@@ -1,96 +1,133 @@
-def Move(alive, posture, command, coords, matrix)
+def Move(alive, posture, command, matrix, coords):
+    x, y = coords
+
     match posture:
-        case 'up':
+        case "up":
             match command:
-                case 'W':
-                    coords[0] -= 2
-                    if (matrix[coords[0]][coords[1]] == "o")
+                case "W":
+
+                    x -= 2
+                    if (matrix[x][y] == "o"):
+                        reset()
+                        return (0, 0)
+                    posture = "downNormala"
+                    return (x, y)
+
+                case "S":
+
+                    x += 2
+                    if (matrix[x][y] == "o"):
+                        reset()
+                        return(0, 0)
+                    posture = "downNormala"
+                    return (x, y)
+
+                case "A":
+                    y -= 2
+                    if (matrix[x][y] == "o"):
+                        reset()
+                        return (0, 0)
+                    posture = "downSegment"
+                    return (x, y)
+
+                case "D":
+                    y += 2
+                    if (matrix[x][y] == "o"):
                         reset()
                         return
-                    posture = "downNormala"
-                case 'S':
-                    coords[0] += 2
-                    if (matrix[coords[0]][coords[1]] == "o")
-                        alive = False
-                    posture = "downNormala"
-                case 'A':
-                    coords[1] -= 2
-                    if (matrix[coords[0]][coords[1]] == "o")
-                        alive = False
                     posture = "downSegment"
-                case 'D':
-                    coords[1] += 2
-                    if (matrix[coords[0]][coords[1]] == "o")
-                        reset()
-                        return
-                    posture = "downSegment"
-        case 'downNormala':
+                    return (x, y)
+
+        case "downNormala":
             match command:
-                case 'W':
-                    coords[0] -= 1
-                    if (matrix[coords[0]][coords[1]] == "o")
+
+                case "W":
+                    x -= 1
+                    if (matrix[x][y] == "o"):
                         reset()
                         return
                     posture = "up"
-                case 'S':
-                    coords[0] += 1
-                    if (matrix[coords[0]][coords[1]] == "o")
+                    return (x, y)
+
+                case "S":
+                    x += 1
+                    if (matrix[x][y] == "o"):
                         reset()
                         return
                     posture = "up"
-                case 'A':
-                    coords[1] -= 1
-                    coords[0] -= 1
-                    if (matrix[coords[0]][coords[1]] == "o")
+                    return (x, y)
+
+                case "A":
+                    y -= 1
+                    x -= 1
+                    if (matrix[x][y] == "o"):
                         reset()
                         return
                     posture = "downNormala"
-                case 'D':
-                    coords[1] += 1
-                    coords[0] += 0
-                    if (matrix[coords[0]][coords[1]] == "o")
+                    return (x,y)
+
+                case "D":
+                    y += 1
+                    x += 1
+                    if (matrix[x][y] == "o"):
                         reset()
                         return
                     posture = "downNormala"
+                    return (x, y)
+
         case 'downSegment':
                 match command:
-                case 'W':
-                    coords[0] += 1
-                    if (matrix[coords[0]][coords[1]] == "o")
-                        reset()
-                        return
-                    posture = "downSegment"
-                case 'S':
-                    coords[0] -= 1
-                    if (matrix[coords[0]][coords[1]] == "o")
-                        reset()
-                        return
-                    posture = "downSegment"
-                case 'A':
-                    coords[1] -= 2
-                    if (matrix[coords[0]][coords[1]] == "o")
-                        reset()
-                        return
-                    posture = "up"
-                case 'D':
-                    coords[1] += 2
-                    if (matrix[coords[0]][coords[1]] == "o")
-                        reset()
-                        return
-                    posture = "up"
+                    case "W":
 
-def reset(coords, alive)
+                        x += 1
+                        if (matrix[x][y] == "o"):
+                            reset()
+                            return
+                        posture = "downSegment"
+                        return (x, y)
+
+                    case "S":
+
+                        x -= 1
+                        if (matrix[x][y] == "o"):
+                            reset()
+                            return
+                        posture = "downSegment"
+                        return (x, y)
+
+                    case "A":
+                        y -= 2
+                        if (matrix[x][y] == "o"):
+                            reset()
+                            return
+                        posture = "up"
+                        return (x, y)
+                    case "D":
+                        y += 2
+                        if (matrix[x][y] == "o"):
+                            reset()
+                            return
+                        posture = "up"
+                        return (x, y)
+
+def reset(coords, alive):
     alive = True
-    coords = (0, 0)
     posture = "up"
-    printf("You Lose! Wrong!")
+    print("You Lose! Wrong!")
     return
 
-def win()
-    printf("You win")
+def win(coords, matrix):
+    if matrix[coords[0]][coords[1]] == 'G':
+        print("You win")
+        return 0
+    else:
+        return -1
+
 
 def main():
-    int coords = (1, 1)
+    coords = (1, 1)
+    alive = True
+    posture = "up"
 
     matrix = [
     ['1', '1', '1', 'o', 'o', 'o', 'o', 'o', 'o', 'o'],
@@ -99,6 +136,17 @@ def main():
     ['o', '1', '1', '1', '1', '1', '1', '1', '1', '1'],
     ['o', 'o', 'o', 'o', 'o', '1', '1', 'G', '1', '1'],
     ['o', 'o', 'o', 'o', 'o', 'o', '1', '1', '1', 'o']
-
-
 ]
+    print("Start game I guess...\n")
+
+    while True:
+        command = input("Enter the command: ")
+
+        if command == "q":
+            print("Exiting the program...")
+            break
+        elif command == "W" or command == "A" or command == "S" or command == "D":
+            coords = Move(alive, posture, command, matrix, coords)
+            if win(coords, matrix) == 0:
+                break 
+main()
