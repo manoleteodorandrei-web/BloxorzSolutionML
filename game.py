@@ -1,152 +1,106 @@
-def Move(alive, posture, command, matrix, coords):
-    x, y = coords
+def reset():
+    print("You Lose! Wrong!")
+    return [(1, 1), (1, 1)], "up"
+
+def Move(posture, command, matrix, coords):
+    (x1, y1), (x2, y2) = coords
 
     match posture:
         case "up":
             match command:
                 case "W":
-
-                    x -= 2
-                    if (matrix[x][y] == "o"):
-                        reset()
-                        return (0, 0)
+                    x1 -= 1
+                    x2 -= 2
                     posture = "downNormala"
-                    return (x, y)
-
                 case "S":
-
-                    x += 2
-                    if (matrix[x][y] == "o"):
-                        reset()
-                        return(0, 0)
+                    x1 += 1
+                    x2 += 2
                     posture = "downNormala"
-                    return (x, y)
-
                 case "A":
-                    y -= 2
-                    if (matrix[x][y] == "o"):
-                        reset()
-                        return (0, 0)
+                    y1 -= 1
+                    y2 -= 2
                     posture = "downSegment"
-                    return (x, y)
-
                 case "D":
-                    y += 2
-                    if (matrix[x][y] == "o"):
-                        reset()
-                        return
+                    y1 += 1
+                    y2 += 2
                     posture = "downSegment"
-                    return (x, y)
 
         case "downNormala":
+            top_x, bot_x = min(x1, x2), max(x1, x2)
             match command:
-
                 case "W":
-                    x -= 1
-                    if (matrix[x][y] == "o"):
-                        reset()
-                        return
+                    x1 = x2 = top_x - 1
                     posture = "up"
-                    return (x, y)
-
                 case "S":
-                    x += 1
-                    if (matrix[x][y] == "o"):
-                        reset()
-                        return
+                    x1 = x2 = bot_x + 1
                     posture = "up"
-                    return (x, y)
-
                 case "A":
-                    y -= 1
-                    x -= 1
-                    if (matrix[x][y] == "o"):
-                        reset()
-                        return
-                    posture = "downNormala"
-                    return (x,y)
-
+                    y1 -= 1
+                    y2 -= 1
                 case "D":
-                    y += 1
-                    x += 1
-                    if (matrix[x][y] == "o"):
-                        reset()
-                        return
-                    posture = "downNormala"
-                    return (x, y)
+                    y1 += 1
+                    y2 += 1
 
-        case 'downSegment':
-                match command:
-                    case "W":
+        case "downSegment":
+            left_y, right_y = min(y1, y2), max(y1, y2)
+            match command:
+                case "W":
+                    x1 -= 1
+                    x2 -= 1
+                case "S":
+                    x1 += 1
+                    x2 += 1
+                case "A":
+                    y1 = y2 = left_y - 1
+                    posture = "up"
+                case "D":
+                    y1 = y2 = right_y + 1
+                    posture = "up"
 
-                        x += 1
-                        if (matrix[x][y] == "o"):
-                            reset()
-                            return
-                        posture = "downSegment"
-                        return (x, y)
+    rows, cols = len(matrix), len(matrix[0])
+    if (
+        not (0 <= x1 < rows and 0 <= y1 < cols)
+        or not (0 <= x2 < rows and 0 <= y2 < cols)
+        or matrix[x1][y1] == "o"
+        or matrix[x2][y2] == "o"
+    ):
+        return reset()
 
-                    case "S":
+    return [(x1, y1), (x2, y2)], posture
 
-                        x -= 1
-                        if (matrix[x][y] == "o"):
-                            reset()
-                            return
-                        posture = "downSegment"
-                        return (x, y)
-
-                    case "A":
-                        y -= 2
-                        if (matrix[x][y] == "o"):
-                            reset()
-                            return
-                        posture = "up"
-                        return (x, y)
-                    case "D":
-                        y += 2
-                        if (matrix[x][y] == "o"):
-                            reset()
-                            return
-                        posture = "up"
-                        return (x, y)
-
-def reset(coords, alive):
-    alive = True
-    posture = "up"
-    print("You Lose! Wrong!")
-    return
 
 def win(coords, matrix):
-    if matrix[coords[0]][coords[1]] == 'G':
+    (x1, y1), (x2, y2) = coords
+    if matrix[x1][y1] == 'G' and matrix[x2][y2] == 'G':
         print("You win")
         return 0
-    else:
-        return -1
+    return -1
 
 
 def main():
-    coords = (1, 1)
-    alive = True
+    coords = [(1, 1), (1, 1)]
     posture = "up"
 
     matrix = [
-    ['1', '1', '1', 'o', 'o', 'o', 'o', 'o', 'o', 'o'],
-    ['1', '1', '1', '1', '1', '1', 'o', 'o', 'o', 'o'],
-    ['1', '1', '1', '1', '1', '1', '1', '1', '1', 'o'],
-    ['o', '1', '1', '1', '1', '1', '1', '1', '1', '1'],
-    ['o', 'o', 'o', 'o', 'o', '1', '1', 'G', '1', '1'],
-    ['o', 'o', 'o', 'o', 'o', 'o', '1', '1', '1', 'o']
-]
+        ['1', '1', '1', 'o', 'o', 'o', 'o', 'o', 'o', 'o'],
+        ['1', '1', '1', '1', '1', '1', 'o', 'o', 'o', 'o'],
+        ['1', '1', '1', '1', '1', '1', '1', '1', '1', 'o'],
+        ['o', '1', '1', '1', '1', '1', '1', '1', '1', '1'],
+        ['o', 'o', 'o', 'o', 'o', '1', '1', 'G', '1', '1'],
+        ['o', 'o', 'o', 'o', 'o', 'o', '1', '1', '1', 'o']
+    ]
     print("Start game I guess...\n")
 
     while True:
-        command = input("Enter the command: ")
+        command = input("Enter the command: ").upper()
 
-        if command == "q":
+        if command == "Q":
             print("Exiting the program...")
             break
-        elif command == "W" or command == "A" or command == "S" or command == "D":
-            coords = Move(alive, posture, command, matrix, coords)
+        elif command in ("W", "A", "S", "D"):
+            coords, posture = Move(posture, command, matrix, coords)
             if win(coords, matrix) == 0:
-                break 
+                break
+
+
 main()
